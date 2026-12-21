@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>墨将格斗试炼场 // MOJHON ARENA</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-root">
+    <div id="stage-frame" class="stage-frame">
+      <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+      <!-- ======================== 战斗 HUD ======================== -->
+      <div id="screen-battle" class="overlay-layer hidden">
+        <!-- 顶部血条与计时器 -->
+        <header class="battle-topbar">
+          <!-- P1 状态块 -->
+          <div class="fighter-hud p1-hud">
+            <div class="hud-portrait-box p1-portrait-box">
+              <canvas id="hud-p1-portrait" width="72" height="72"></canvas>
+            </div>
+            <div class="hud-bars-col">
+              <div class="hud-meta-row">
+                <div class="hud-name-group">
+                  <span class="slot-tag p1-tag">1P</span>
+                  <span id="hud-p1-name" class="fighter-name">铁拳·雷诺</span>
+                  <button id="btn-p1-mode" class="mode-chip" title="点击切换出招模式">现代一键</button>
+                </div>
+                <div id="hud-p1-wins" class="win-stars" aria-label="P1胜局">
+                  <span class="star-dot"></span>
+                  <span class="star-dot"></span>
+                </div>
+              </div>
+              <div class="hp-bar-shell p1-bar-shell">
+                <div id="hud-p1-ghost" class="hp-ghost" style="width: 100%"></div>
+                <div id="hud-p1-fill" class="hp-fill p1-hp-fill" style="width: 100%"></div>
+                <span id="hud-p1-hp-text" class="hp-num">20000</span>
+                <span id="hud-p1-rage" class="rage-badge hidden">RAGE!</span>
+              </div>
+              <div id="hud-p1-feed" class="hud-status-feed p1-feed is-empty"></div>
+            </div>
+          </div>
+
+          <!-- 中央街机倒计时 -->
+          <div class="center-clock-box">
+            <div id="hud-round-label" class="round-label">ROUND 1</div>
+            <div id="hud-timer" class="arcade-timer">99</div>
+          </div>
+
+          <!-- P2 状态块 -->
+          <div class="fighter-hud p2-hud">
+            <div class="hud-bars-col">
+              <div class="hud-meta-row p2-meta-row">
+                <div id="hud-p2-wins" class="win-stars" aria-label="P2胜局">
+                  <span class="star-dot"></span>
+                  <span class="star-dot"></span>
+                </div>
+                <div class="hud-name-group">
+                  <button id="btn-p2-mode" class="mode-chip" title="点击切换出招模式">现代一键</button>
+                  <span id="hud-p2-name" class="fighter-name">钢颚·维克</span>
+                  <span id="hud-p2-slot" class="slot-tag p2-tag">AI</span>
+                </div>
+              </div>
+              <div class="hp-bar-shell p2-bar-shell">
+                <div id="hud-p2-ghost" class="hp-ghost p2-ghost" style="width: 100%"></div>
+                <div id="hud-p2-fill" class="hp-fill p2-hp-fill" style="width: 100%"></div>
+                <span id="hud-p2-hp-text" class="hp-num p2-hp-num">19000</span>
+                <span id="hud-p2-rage" class="rage-badge p2-rage hidden">RAGE!</span>
+              </div>
+              <div id="hud-p2-feed" class="hud-status-feed p2-feed is-empty"></div>
+            </div>
+            <div class="hud-portrait-box p2-portrait-box">
+              <canvas id="hud-p2-portrait" width="72" height="72"></canvas>
+            </div>
+          </div>
+        </header>
+
+        <!-- 连击与招式跳字 -->
+        <div id="callout-p1" class="combo-callout p1-callout hidden">
+          <div class="combo-count"><span id="callout-p1-num">2</span> <span class="combo-hits">HITS!</span></div>
+          <div id="callout-p1-move" class="combo-move">电弧波动拳</div>
+        </div>
+        <div id="callout-p2" class="combo-callout p2-callout hidden">
+          <div class="combo-count"><span id="callout-p2-num">2</span> <span class="combo-hits">HITS!</span></div>
+          <div id="callout-p2-move" class="combo-move">霓虹滑铲</div>
+        </div>
+
+        <!-- 中央回合开场 / 时间到横幅 -->
+        <div id="hud-banner" class="round-banner hidden">ROUND 1</div>
+
+        <!-- 左侧实时手柄输入历史流 HUD (默认关闭，按需展开) -->
+        <aside id="input-hud-p1" class="input-stream-panel left-stream hidden">
+          <div class="stream-header">
+            <span id="p1-pad-badge" class="pad-badge is-kb">键鼠兜底</span>
+            <button id="btn-collapse-hud" class="mini-hud-btn" title="折叠输入流 (Tab / View)">收起</button>
+          </div>
+          <div class="stream-telemetry">
+            <div id="p1-compass" class="dpad-compass" aria-label="P1八向方位盘">
+              <span data-dir="7">↖</span><span data-dir="8">↑</span><span data-dir="9">↗</span>
+              <span data-dir="4">←</span><span data-dir="5" class="is-active">•</span><span data-dir="6">→</span>
+              <span data-dir="1">↙</span><span data-dir="2">↓</span><span data-dir="3">↘</span>
+            </div>
+            <div class="cps-box">
+              <div class="cps-label">连打频率</div>
+              <div id="p1-cps" class="cps-value">0.0 <small>CPS</small></div>
+              <div id="p1-motion" class="motion-pill">—</div>
+            </div>
+          </div>
+          <div id="p1-history-list" class="history-list"></div>
+        </aside>
+
+        <!-- 右侧 P2 输入流 (双人本地对战时显示) -->
+        <aside id="input-hud-p2" class="input-stream-panel right-stream hidden">
+          <div class="stream-header">
+            <span id="p2-pad-badge" class="pad-badge is-kb">P2 键鼠</span>
+            <span class="stream-tag">2P 输入</span>
+          </div>
+          <div class="stream-telemetry">
+            <div id="p2-compass" class="dpad-compass" aria-label="P2八向方位盘">
+              <span data-dir="7">↖</span><span data-dir="8">↑</span><span data-dir="9">↗</span>
+              <span data-dir="4">←</span><span data-dir="5" class="is-active">•</span><span data-dir="6">→</span>
+              <span data-dir="1">↙</span><span data-dir="2">↓</span><span data-dir="3">↘</span>
+            </div>
+            <div class="cps-box">
+              <div class="cps-label">连打频率</div>
+              <div id="p2-cps" class="cps-value">0.0 <small>CPS</small></div>
+              <div id="p2-motion" class="motion-pill">—</div>
+            </div>
+          </div>
+          <div id="p2-history-list" class="history-list"></div>
+        </aside>
+
+        <!-- 折叠后的恢复按钮 -->
+        <button id="btn-expand-hud" class="expand-hud-pill">按键演示 [Tab]</button>
+
+        <!-- 底部 3 格能量必杀槽与快捷工具条 -->
+        <footer class="battle-bottombar">
+          <div class="meter-block p1-meter-block">
+            <div class="meter-segs" id="hud-p1-meter-segs">
+              <div class="meter-seg"><div class="meter-fill" id="p1-m0"></div><span class="seg-tag">SA1</span></div>
+              <div class="meter-seg"><div class="meter-fill" id="p1-m1"></div><span class="seg-tag">SA2</span></div>
+              <div class="meter-seg"><div class="meter-fill" id="p1-m2"></div><span class="seg-tag">SA3</span></div>
+            </div>
+            <div class="meter-caption">
+              <span id="hud-p1-meter-tag" class="meter-tag">SA 0/3</span>
+              <span id="hud-p1-di" class="di-chip is-ready">DI 就绪 [LB]</span>
+              <span id="hud-p1-od" class="od-hint hidden">OD! RT+Y</span>
+              <span id="hud-p1-sa-hint" class="sa-hint">Y+B / ←+Y+B / ↓+Y+B</span>
+              <span id="hud-p1-max" class="max-pulse hidden">CA! CRITICAL ART</span>
+            </div>
+          </div>
+
+          <div class="bottom-tools">
+            <button id="btn-battle-hud-toggle" class="tool-chip">按键演示 [Tab]</button>
+            <button id="btn-battle-pause" class="tool-chip">暂停 [Esc]</button>
+          </div>
+
+          <div class="meter-block p2-meter-block">
+            <div class="meter-segs p2-segs" id="hud-p2-meter-segs">
+              <div class="meter-seg"><div class="meter-fill p2-mfill" id="p2-m0"></div><span class="seg-tag">SA1</span></div>
+              <div class="meter-seg"><div class="meter-fill p2-mfill" id="p2-m1"></div><span class="seg-tag">SA2</span></div>
+              <div class="meter-seg"><div class="meter-fill p2-mfill" id="p2-m2"></div><span class="seg-tag">SA3</span></div>
+            </div>
+            <div class="meter-caption p2-caption">
+              <span id="hud-p2-max" class="max-pulse hidden">CA! CRITICAL ART</span>
+              <span id="hud-p2-sa-hint" class="sa-hint">Y+B / ←+Y+B / ↓+Y+B</span>
+              <span id="hud-p2-od" class="od-hint hidden">OD! RT+Y</span>
+              <span id="hud-p2-di" class="di-chip is-ready">DI 就绪 [LB]</span>
+              <span id="hud-p2-meter-tag" class="meter-tag">SA 0/3</span>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+      <!-- ======================== 主菜单 / 选人选图 ======================== -->
+      <div id="screen-menu" class="menu-layer">
+        <div class="menu-bg-pattern"></div>
+
+        <header class="menu-header">
+          <div class="brand-block">
+            <div class="brand-kicker">MOJHON // 60HZ 帧精确格斗实测场</div>
+            <h1 class="brand-title">墨将格斗试炼场</h1>
+          </div>
+          <div class="header-actions">
+            <button id="btn-open-guide" class="comic-btn btn-yellow">出招速查 / 手柄设置</button>
+          </div>
+        </header>
+
+        <!-- 对战规则控制栏 -->
+        <section class="menu-config-bar">
+          <div class="config-group">
+            <span class="cfg-label">对战模式</span>
+            <div class="seg-buttons" data-group="mode">
+              <button class="seg-btn is-selected" data-nav="mode-ai" data-mode="ai">人机对战 (1P vs AI)</button>
+              <button class="seg-btn" data-nav="mode-pvp" data-mode="pvp">本地双人 (1P vs 2P)</button>
+            </div>
+          </div>
+
+          <div class="config-group" id="cfg-difficulty-group">
+            <span class="cfg-label">AI 难度</span>
+            <div class="seg-buttons" data-group="difficulty">
+              <button class="seg-btn" data-nav="diff-easy" data-diff="easy">简单</button>
+              <button class="seg-btn is-selected" data-nav="diff-normal" data-diff="normal">标准</button>
+              <button class="seg-btn" data-nav="diff-hard" data-diff="hard">硬核</button>
+            </div>
+          </div>
+
+          <div class="config-group">
+            <span class="cfg-label">战斗场景</span>
+            <div class="seg-buttons" data-group="stage">
+              <button class="seg-btn is-selected" data-nav="stage-rooftop" data-stage="rooftop">霓虹天台</button>
+              <button class="seg-btn" data-nav="stage-arena" data-stage="arena">赛博擂台</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 选人双侧大卡 + 中央开战区 -->
+        <main class="menu-roster-grid">
+          <!-- P1 选人卡 -->
+          <div class="fighter-card p1-card">
+            <div class="card-ribbon p1-ribbon">1P 挑战者</div>
+            <div class="card-body">
+              <div class="portrait-frame p1-frame">
+                <canvas id="menu-p1-portrait" width="280" height="320"></canvas>
+              </div>
+              <div class="fighter-info">
+                <div class="fighter-pick-row">
+                  <button class="pick-pill is-selected" data-nav="p1-reno" data-p1="reno">铁拳·雷诺</button>
+                  <button class="pick-pill" data-nav="p1-vik" data-p1="vik">钢颚·维克</button>
+                </div>
+                <div id="menu-p1-title" class="fighter-title">电弧波升流 · 全能平衡</div>
+                <p id="menu-p1-desc" class="fighter-desc">经典波升立回，电弧波动牵制，炽炎升龙防空，上手稳健。</p>
+                <div class="control-row">
+                  <span class="ctrl-label">出招模式</span>
+                  <div class="ctrl-switch">
+                    <button class="ctrl-btn is-selected" data-nav="p1-modern" data-p1-ctrl="modern">现代一键</button>
+                    <button class="ctrl-btn" data-nav="p1-classic" data-p1-ctrl="classic">经典搓招</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 中央开战触发 -->
+          <div class="versus-column">
+            <div class="vs-emblem">VS</div>
+            <div id="menu-stage-preview-tag" class="stage-preview-pill">
+              <span class="stage-name-main">霓虹天台</span>
+              <span class="stage-name-sub">MOJHON SKYDECK // 999Hz</span>
+            </div>
+            <button id="btn-start-fight" class="comic-btn btn-fight" data-nav="start-fight">
+              <span>开战！FIGHT!</span>
+              <small>Enter / 手柄 Start / A</small>
+            </button>
+          </div>
+
+          <!-- P2 / AI 选人卡 -->
+          <div class="fighter-card p2-card">
+            <div id="menu-p2-ribbon" class="card-ribbon p2-ribbon">AI 对手</div>
+            <div class="card-body p2-card-body">
+              <div class="portrait-frame p2-frame">
+                <canvas id="menu-p2-portrait" width="280" height="320"></canvas>
+              </div>
+              <div class="fighter-info">
+                <div class="fighter-pick-row">
+                  <button class="pick-pill" data-nav="p2-reno" data-p2="reno">铁拳·雷诺</button>
+                  <button class="pick-pill is-selected" data-nav="p2-vik" data-p2="vik">钢颚·维克</button>
+                </div>
+                <div id="menu-p2-title" class="fighter-title">高速压制流 · 霸体破防</div>
+                <p id="menu-p2-desc" class="fighter-desc">极速下段滑铲突袭，钢颚霸体强顶硬拼，压迫感极强。</p>
+                <div class="control-row">
+                  <span class="ctrl-label">出招模式</span>
+                  <div class="ctrl-switch">
+                    <button class="ctrl-btn is-selected" data-nav="p2-modern" data-p2-ctrl="modern">现代一键</button>
+                    <button class="ctrl-btn" data-nav="p2-classic" data-p2-ctrl="classic">经典搓招</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- 底部双槽手柄连接状态条 -->
+        <footer class="menu-pad-bar">
+          <div class="pad-slot" id="menu-pad-p1">
+            <span class="pad-dot"></span>
+            <span class="pad-slot-label">P1 槽位：</span>
+            <span class="pad-slot-name">未检测到手柄（WASD跳蹲 + J轻/K中/L重/U必杀/O辅助/I招架/H迸放/P投）</span>
+          </div>
+          <div class="pad-nav-hint">1:1 街霸6键位 · ↑方向跳跃 · 十字键选区 / A确认 / Start开打</div>
+          <div class="pad-slot" id="menu-pad-p2">
+            <span class="pad-dot"></span>
+            <span class="pad-slot-label">P2 槽位：</span>
+            <span class="pad-slot-name">未检测到手柄（方向键 + 小键盘 4/5/6拳 1/2/3脚 0招架 .迸放）</span>
+          </div>
+        </footer>
+      </div>
+
+      <!-- ======================== 暂停层 ======================== -->
+      <div id="screen-pause" class="modal-backdrop hidden">
+        <div class="comic-modal pause-modal">
+          <div class="modal-kicker">PAUSE // 对局暂停</div>
+          <h2 class="modal-title">试炼暂停中</h2>
+          <div class="pause-actions">
+            <button id="btn-pause-resume" class="comic-btn btn-orange" data-pause-nav="resume">继续战斗</button>
+            <button id="btn-pause-restart" class="comic-btn btn-cyan" data-pause-nav="restart">重开本局</button>
+            <button id="btn-pause-guide" class="comic-btn btn-yellow" data-pause-nav="guide">出招速查 / 手柄设置</button>
+            <button id="btn-pause-menu" class="comic-btn btn-dark" data-pause-nav="menu">返回选人界面</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================== 胜负结算层 ======================== -->
+      <div id="screen-result" class="modal-backdrop hidden">
+        <div class="comic-modal result-modal">
+          <div class="result-portrait-col">
+            <canvas id="result-winner-portrait" width="280" height="320"></canvas>
+            <div id="result-winner-badge" class="winner-badge">1P 胜出</div>
+          </div>
+          <div class="result-stats-col">
+            <div class="modal-kicker">MATCH RESULT // BO3 结算</div>
+            <h2 id="result-winner-name" class="result-title">铁拳·雷诺 获胜！</h2>
+            <div class="result-score-line">
+              <span class="score-num p1-txt" id="result-p1-wins">2</span>
+              <span class="score-sep">:</span>
+              <span class="score-num p2-txt" id="result-p2-wins">1</span>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-cell">
+                <span class="stat-k">1P 最大连击</span>
+                <span class="stat-v" id="stat-p1-combo">0 HITS</span>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-k">2P 最大连击</span>
+                <span class="stat-v" id="stat-p2-combo">0 HITS</span>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-k">1P 精准弹反</span>
+                <span class="stat-v" id="stat-p1-parry">0 次</span>
+              </div>
+              <div class="stat-cell">
+                <span class="stat-k">2P 精准弹反</span>
+                <span class="stat-v" id="stat-p2-parry">0 次</span>
+              </div>
+            </div>
+            <div class="result-actions">
+              <button id="btn-result-rematch" class="comic-btn btn-orange" data-res-nav="rematch">再来一局 (A)</button>
+              <button id="btn-result-menu" class="comic-btn btn-cyan" data-res-nav="menu">换人换图 (B)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================== 轻量出招速查 / 手柄设置卡 ======================== -->
+      <div id="modal-settings" class="modal-backdrop hidden">
+        <div class="comic-modal settings-modal">
+          <div class="settings-head">
+            <div>
+              <div class="modal-kicker">QUICK REF &amp; GAMEPAD</div>
+              <h2 class="modal-title">出招速查与手柄测试</h2>
+            </div>
+            <button id="btn-close-guide" class="comic-btn btn-dark">关闭 [Esc / B]</button>
+          </div>
+
+          <div class="settings-grid">
+            <!-- 按键与出招速查 -->
+            <div class="settings-panel">
+              <h3>《街霸6》Xbox / 键盘精确键位表</h3>
+              <table class="cmd-table">
+                <thead>
+                  <tr><th>功能</th><th>现代模式（默认）</th><th>经典六键（2×3 拳脚）</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>移动 / 跳跃 / 冲撤</td><td>十字键/左摇杆（<b>↑</b> 跳，<b>66</b> 前冲 / <b>44</b> 无敌后撤）</td><td>十字键/左摇杆（<b>↑</b> 跳，<b>66</b> 前冲 / <b>44</b> 无敌后撤）</td></tr>
+                  <tr><td>拳脚 / 中段下压</td><td><b>X</b> 轻 / <b>A</b> 中侧踹 / <b>B</b> 重 · <b>→+A</b> 中段下压</td><td>拳 <b>X/Y/RB</b> · 脚 <b>A/B/RT</b> · <b>→+MP</b> 中段下压</td></tr>
+                  <tr><td>必杀与 OD 强化</td><td><b>Y</b> (U) 必杀（↓+Y 只出必杀）· <b>RT+Y</b> 耗1气 <b>OD</b></td><td><b>236/623/214</b>+单键 · +<b>双拳/双脚</b>出 <b>OD</b></td></tr>
+                  <tr><td>辅助连段 (RT)</td><td><b>按住 RT + X/A/B 连按</b> = 轻/中/重辅助连段<br><small>单按或长按 RT 不出招；打中才推进，被防第 2 段止损</small></td><td>纯手动目押与必杀取消</td></tr>
+                  <tr><td>斗气招架 (Parry)</td><td><b>RB</b> (I) <b>可按住</b>持续全防，前 6 帧精准弹反+40气</td><td><b>LT</b> 或 <b>Y+B</b> (Space) <b>可按住</b>招架与弹反</td></tr>
+                  <tr><td>斗气迸放 (DI)</td><td><b>LB</b> (H) 打出招中对手崩溃 / 贴墙撞墙（被防不崩溃）</td><td><b>LB</b> 或 <b>RB+RT</b> (H / O+L) 斗气迸放</td></tr>
+                  <tr><td>SA1 / SA2 / SA3 / CA</td><td><b>Y+B</b>(1格SA1) · <b>←+Y+B</b>(2格SA2) · <b>↓+Y+B</b>(3格SA3/CA)</td><td><b>236236P</b>(SA1) · <b>214214P/K</b>(SA2) · <b>236236K</b>(SA3/CA)</td></tr>
+                </tbody>
+              </table>
+              <p class="kb-footnote">投技：LT/X+A（←+投后投换边）。HP≤25%满气放 SA3 自动升级 CA；← 站防中/跳劈/中段，↙ 蹲防中/下段。</p>
+            </div>
+
+            <!-- 双马达自测与开关 -->
+            <div class="settings-panel">
+              <h3>双马达震动自测 &amp; 调试开关</h3>
+              <div class="rumble-test-grid">
+                <button class="comic-btn btn-orange" data-rumble="0:light">P1 轻击高频震</button>
+                <button class="comic-btn btn-orange" data-rumble="0:heavy">P1 重拳低频震</button>
+                <button class="comic-btn btn-yellow" data-rumble="0:parry">P1 弹反锐震</button>
+                <button class="comic-btn btn-crimson" data-rumble="0:di">P1 DI 迸放震</button>
+                <button class="comic-btn btn-cyan rumble-span2" data-rumble="1:parry">P2 手柄独立自测震</button>
+              </div>
+              <p class="rumble-note">提示：浏览器安全策略要求通过 <code>localhost</code> 或 <b>HTTPS</b> 打开并先按一次手柄任意键，双马达震动才会触发。</p>
+
+              <div class="toggle-list">
+                <label class="toggle-row">
+                  <span>合成格斗音效 (Web Audio)</span>
+                  <input type="checkbox" id="chk-sound" checked />
+                </label>
+                <label class="toggle-row">
+                  <span>手柄双马达震动</span>
+                  <input type="checkbox" id="chk-rumble" checked />
+                </label>
+                <label class="toggle-row">
+                  <span>判定框调试 (绿受击框 / 红攻击框)</span>
+                  <input type="checkbox" id="chk-debug-boxes" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.bundle.js"></script>
+</body>
+</html>

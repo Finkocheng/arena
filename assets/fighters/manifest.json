@@ -1,0 +1,18 @@
+{
+  "reno": {
+    "portrait": "portrait.png",
+    "super": "super.png",
+    "atlasImg": "atlas.png",
+    "atlasJson": "atlas.json",
+    "atlasExtImg": "atlas_ext.png",
+    "atlasExtJson": "atlas_ext.json"
+  },
+  "vik": {
+    "portrait": "portrait.png",
+    "super": "super.png",
+    "atlasImg": "atlas.png",
+    "atlasJson": "atlas.json",
+    "atlasExtImg": "atlas_ext.png",
+    "atlasExtJson": "atlas_ext.json"
+  }
+}

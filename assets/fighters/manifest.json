@@ -1,42 +1,42 @@
 {
   "reno": {
-    "portrait": "portrait.png",
-    "super": "super.png",
-    "atlasImg": "atlas.png",
+    "portrait": "portrait.webp",
+    "super": "super.webp",
+    "atlasImg": "atlas.webp",
     "atlasJson": "atlas.json",
-    "atlasExtImg": "atlas_ext.png",
+    "atlasExtImg": "atlas_ext.webp",
     "atlasExtJson": "atlas_ext.json"
   },
   "vik": {
-    "portrait": "portrait.png",
-    "super": "super.png",
-    "atlasImg": "atlas.png",
+    "portrait": "portrait.webp",
+    "super": "super.webp",
+    "atlasImg": "atlas.webp",
     "atlasJson": "atlas.json",
-    "atlasExtImg": "atlas_ext.png",
+    "atlasExtImg": "atlas_ext.webp",
     "atlasExtJson": "atlas_ext.json"
   },
   "momoji": {
-    "portrait": "portrait.png",
-    "super": "super.png",
-    "atlasImg": "atlas.png",
+    "portrait": "portrait.webp",
+    "super": "super.webp",
+    "atlasImg": "atlas.webp",
     "atlasJson": "atlas.json",
-    "atlasExtImg": "atlas_ext.png",
+    "atlasExtImg": "atlas_ext.webp",
     "atlasExtJson": "atlas_ext.json"
   },
   "mini_momoji": {
-    "portrait": "portrait.png",
-    "super": "super.png",
-    "atlasImg": "atlas.png",
+    "portrait": "portrait.webp",
+    "super": "super.webp",
+    "atlasImg": "atlas.webp",
     "atlasJson": "atlas.json",
-    "atlasExtImg": "atlas_ext.png",
+    "atlasExtImg": "atlas_ext.webp",
     "atlasExtJson": "atlas_ext.json"
   },
   "milkfrog": {
-    "portrait": "portrait.png",
-    "super": "super.png",
-    "atlasImg": "atlas.png",
+    "portrait": "portrait.webp",
+    "super": "super.webp",
+    "atlasImg": "atlas.webp",
     "atlasJson": "atlas.json",
-    "atlasExtImg": "atlas_ext.png",
+    "atlasExtImg": "atlas_ext.webp",
     "atlasExtJson": "atlas_ext.json"
   }
 }

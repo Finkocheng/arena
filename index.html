@@ -352,6 +352,19 @@
         </footer>
       </div>
 
+      <!-- ======================== 按需进战加载进度遮罩 ======================== -->
+      <div id="loading-overlay" class="modal-backdrop hidden">
+        <div class="comic-modal loading-modal">
+          <div class="modal-kicker">LOADING // 正在准备对战资源</div>
+          <h2 id="loading-title" class="loading-title">正在准备出场角色...</h2>
+          <div class="loading-bar-track">
+            <div id="loading-bar-fill" class="loading-bar-fill" style="width: 0%"></div>
+          </div>
+          <div id="loading-status" class="loading-status">0%</div>
+          <button id="btn-loading-retry" class="comic-btn btn-orange hidden">网络波动，点此重试</button>
+        </div>
+      </div>
+
       <!-- ======================== 暂停层 ======================== -->
       <div id="screen-pause" class="modal-backdrop hidden">
         <div class="comic-modal pause-modal">

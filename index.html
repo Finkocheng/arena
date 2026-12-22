@@ -93,9 +93,9 @@
         <div id="rps-overlay" class="rps-overlay hidden" aria-live="polite">
           <div class="rps-panel">
             <div class="rps-head">
-              <div class="rps-kicker">防无限连 · 倒地保护修正</div>
+              <div class="rps-kicker">半血绝境 · 倒地保护修正</div>
               <h2 class="rps-title">猜拳决胜！</h2>
-              <p id="rps-subtitle" class="rps-subtitle">站立者先暗牌出拳，倒地者后选，同时亮牌！赢了 100% 免除本套连招扣血</p>
+              <p id="rps-subtitle" class="rps-subtitle">站立者先暗牌出拳，倒地者后选，同时亮牌！赢了直接把敌人弹开</p>
               <div class="rps-timer-track"><div id="rps-timer-fill" class="rps-timer-fill" style="width: 100%"></div></div>
             </div>
             <div class="rps-cards">
@@ -114,7 +114,7 @@
               </div>
               <div class="rps-vs-mid">
                 <span class="rps-vs-text">VS</span>
-                <span id="rps-stakes" class="rps-stakes">可返还 0 HP</span>
+                <span id="rps-stakes" class="rps-stakes">赢了弹开对手</span>
               </div>
               <div id="rps-card-1" class="rps-card">
                 <div class="rps-card-top">
@@ -406,7 +406,10 @@
             <div id="loading-bar-fill" class="loading-bar-fill" style="width: 0%"></div>
           </div>
           <div id="loading-status" class="loading-status">0%</div>
-          <button id="btn-loading-retry" class="comic-btn btn-orange hidden">网络波动，点此重试</button>
+          <div class="loading-actions">
+            <button id="btn-loading-skip" class="comic-btn btn-dark hidden">不等了，直接开打</button>
+            <button id="btn-loading-retry" class="comic-btn btn-orange hidden">网络波动，点此重试</button>
+          </div>
         </div>
       </div>
 
@@ -571,7 +574,7 @@
                 <tbody>
                   <tr><td>移动 / 跳跃 / 冲撤</td><td>十字键/左摇杆（<b>↑</b> 跳，<b>66</b> 前冲 / <b>44</b> 无敌后撤）</td><td>十字键/左摇杆（<b>↑</b> 跳，<b>66</b> 前冲 / <b>44</b> 无敌后撤）</td></tr>
                   <tr><td>跳跃冲刺 (空冲)</td><td colspan="2">每跳限 1 次：垂直跳空中双击 <b>66/44</b>，或斜上跳离地后<b>再点一下前进</b>前冲（可接空中拳脚）</td></tr>
-                  <tr><td>倒地保护与猜拳</td><td colspan="2">连续技触发保护倒地后进入暗牌猜拳（<b>A</b> 石头 / <b>B</b> 剪刀 / <b>X</b> 布）：站立者先暗锁，倒地者后选同时亮牌，倒地赢则 <b>100% 返还本套连招扣血</b>并弹开起身（平局重猜 1 次）</td></tr>
+                  <tr><td>倒地保护与猜拳</td><td colspan="2">连续技触发保护倒地且<b>半血以下</b>时进入暗牌猜拳（<b>A</b> 石头 / <b>B</b> 剪刀 / <b>X</b> 布）：站立者先暗锁，倒地者后选同时亮牌，倒地赢则<b>把敌人狠狠弹开</b>并安全起身（平局重猜 1 次）</td></tr>
                   <tr><td>拳脚 / 中段下压</td><td><b>X</b> 轻 / <b>A</b> 中侧踹 / <b>B</b> 重 · <b>→+A</b> 中段下压</td><td>拳 <b>X/Y/RB</b> · 脚 <b>A/B/RT</b> · <b>→+MP</b> 中段下压</td></tr>
                   <tr><td>必杀与 OD 强化</td><td><b>Y</b> (U) 必杀（↓+Y 只出必杀）· <b>RT+Y</b> 耗1气 <b>OD</b></td><td><b>236/623/214</b>+单键 · +<b>双拳/双脚</b>出 <b>OD</b></td></tr>
                   <tr><td>辅助连段 (RT)</td><td><b>按住 RT + X/A/B 连按</b> = 轻/中/重辅助连段<br><small>单按或长按 RT 不出招；打中才推进，被防第 2 段止损</small></td><td>纯手动目押与必杀取消</td></tr>

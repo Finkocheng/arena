@@ -1953,7 +1953,14 @@ html, body {
   font-size: 12px;
   font-weight: 800;
   color: #cbd5e1;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+}
+
+.loading-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 /* 回血高光闪动 */

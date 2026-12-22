@@ -89,6 +89,51 @@
         <!-- 中央回合开场 / 时间到横幅 -->
         <div id="hud-banner" class="round-banner hidden">ROUND 1</div>
 
+        <!-- 倒地保护 · 暗牌猜拳决胜覆盖层（reveal 前绝不泄露未公开拳型） -->
+        <div id="rps-overlay" class="rps-overlay hidden" aria-live="polite">
+          <div class="rps-panel">
+            <div class="rps-head">
+              <div class="rps-kicker">防无限连 · 倒地保护修正</div>
+              <h2 class="rps-title">猜拳决胜！</h2>
+              <p id="rps-subtitle" class="rps-subtitle">站立者先暗牌出拳，倒地者后选，同时亮牌！赢了 100% 免除本套连招扣血</p>
+              <div class="rps-timer-track"><div id="rps-timer-fill" class="rps-timer-fill" style="width: 100%"></div></div>
+            </div>
+            <div class="rps-cards">
+              <div id="rps-card-0" class="rps-card">
+                <div class="rps-card-top">
+                  <span id="rps-role-0" class="rps-role-badge">1P</span>
+                  <span id="rps-name-0" class="rps-player-name">铁拳·雷诺</span>
+                </div>
+                <div id="rps-slot-0" class="rps-card-slot">❓</div>
+                <div id="rps-state-0" class="rps-card-state">等待出拳</div>
+                <div id="rps-btns-0" class="rps-btn-row">
+                  <button type="button" class="rps-choice-btn" data-rps-player="0" data-rps-choice="rock">✊ 石头 <small>A / K</small></button>
+                  <button type="button" class="rps-choice-btn" data-rps-player="0" data-rps-choice="scissors">✌️ 剪刀 <small>B / L</small></button>
+                  <button type="button" class="rps-choice-btn" data-rps-player="0" data-rps-choice="paper">🖐️ 布 <small>X / J</small></button>
+                </div>
+              </div>
+              <div class="rps-vs-mid">
+                <span class="rps-vs-text">VS</span>
+                <span id="rps-stakes" class="rps-stakes">可返还 0 HP</span>
+              </div>
+              <div id="rps-card-1" class="rps-card">
+                <div class="rps-card-top">
+                  <span id="rps-role-1" class="rps-role-badge">2P</span>
+                  <span id="rps-name-1" class="rps-player-name">钢颚·维克</span>
+                </div>
+                <div id="rps-slot-1" class="rps-card-slot">❓</div>
+                <div id="rps-state-1" class="rps-card-state">等待出拳</div>
+                <div id="rps-btns-1" class="rps-btn-row">
+                  <button type="button" class="rps-choice-btn" data-rps-player="1" data-rps-choice="rock">✊ 石头 <small>A / 2</small></button>
+                  <button type="button" class="rps-choice-btn" data-rps-player="1" data-rps-choice="scissors">✌️ 剪刀 <small>B / 3</small></button>
+                  <button type="button" class="rps-choice-btn" data-rps-player="1" data-rps-choice="paper">🖐️ 布 <small>X / 1</small></button>
+                </div>
+              </div>
+            </div>
+            <div id="rps-result-banner" class="rps-result-banner hidden"></div>
+          </div>
+        </div>
+
         <!-- 训练场专属：紧凑连招与帧数数据条（血条下方，不挡视野） -->
         <div id="training-data-bar" class="training-data-bar hidden">
           <div class="tr-stat"><span class="tr-k">连击</span><span id="tr-hits" class="tr-v is-gold">0</span></div>
@@ -475,6 +520,13 @@
                 <button class="tr-opt-btn" data-tr-key="autoHpRegen" data-tr-val="false">关闭</button>
               </div>
             </div>
+            <div class="tr-opt-row" data-tr-row="knockdownRps">
+              <span class="tr-opt-label">倒地猜拳</span>
+              <div class="tr-opt-choices">
+                <button class="tr-opt-btn is-selected" data-tr-key="knockdownRps" data-tr-val="false">关闭（练连招推荐）</button>
+                <button class="tr-opt-btn" data-tr-key="knockdownRps" data-tr-val="true">开启</button>
+              </div>
+            </div>
             <div class="tr-opt-row" data-tr-row="position">
               <span class="tr-opt-label">快速站位</span>
               <div class="tr-opt-choices">
@@ -518,6 +570,8 @@
                 </thead>
                 <tbody>
                   <tr><td>移动 / 跳跃 / 冲撤</td><td>十字键/左摇杆（<b>↑</b> 跳，<b>66</b> 前冲 / <b>44</b> 无敌后撤）</td><td>十字键/左摇杆（<b>↑</b> 跳，<b>66</b> 前冲 / <b>44</b> 无敌后撤）</td></tr>
+                  <tr><td>跳跃冲刺 (空冲)</td><td colspan="2">每跳限 1 次：垂直跳空中双击 <b>66/44</b>，或斜上跳离地后<b>再点一下前进</b>前冲（可接空中拳脚）</td></tr>
+                  <tr><td>倒地保护与猜拳</td><td colspan="2">连续技触发保护倒地后进入暗牌猜拳（<b>A</b> 石头 / <b>B</b> 剪刀 / <b>X</b> 布）：站立者先暗锁，倒地者后选同时亮牌，倒地赢则 <b>100% 返还本套连招扣血</b>并弹开起身（平局重猜 1 次）</td></tr>
                   <tr><td>拳脚 / 中段下压</td><td><b>X</b> 轻 / <b>A</b> 中侧踹 / <b>B</b> 重 · <b>→+A</b> 中段下压</td><td>拳 <b>X/Y/RB</b> · 脚 <b>A/B/RT</b> · <b>→+MP</b> 中段下压</td></tr>
                   <tr><td>必杀与 OD 强化</td><td><b>Y</b> (U) 必杀（↓+Y 只出必杀）· <b>RT+Y</b> 耗1气 <b>OD</b></td><td><b>236/623/214</b>+单键 · +<b>双拳/双脚</b>出 <b>OD</b></td></tr>
                   <tr><td>辅助连段 (RT)</td><td><b>按住 RT + X/A/B 连按</b> = 轻/中/重辅助连段<br><small>单按或长按 RT 不出招；打中才推进，被防第 2 段止损</small></td><td>纯手动目押与必杀取消</td></tr>

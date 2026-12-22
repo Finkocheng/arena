@@ -89,6 +89,51 @@
         <!-- 中央回合开场 / 时间到横幅 -->
         <div id="hud-banner" class="round-banner hidden">ROUND 1</div>
 
+        <!-- 训练场专属：紧凑连招与帧数数据条（血条下方，不挡视野） -->
+        <div id="training-data-bar" class="training-data-bar hidden">
+          <div class="tr-stat"><span class="tr-k">连击</span><span id="tr-hits" class="tr-v is-gold">0</span></div>
+          <div class="tr-sep"></div>
+          <div class="tr-stat"><span class="tr-k">本套总伤</span><span id="tr-combo-dmg" class="tr-v">0 (0%)</span></div>
+          <div class="tr-sep"></div>
+          <div class="tr-stat"><span class="tr-k">最高</span><span id="tr-max-dmg" class="tr-v">0</span></div>
+          <div class="tr-sep"></div>
+          <div class="tr-stat"><span class="tr-k">单招/补正</span><span id="tr-scale" class="tr-v">0 · 100%</span></div>
+          <div class="tr-sep"></div>
+          <div class="tr-stat"><span class="tr-k">帧数差</span><span id="tr-adv" class="tr-v is-zero">0F</span></div>
+          <div class="tr-sep"></div>
+          <div class="tr-stat"><span class="tr-k">起/判/收</span><span id="tr-timing" class="tr-v">0/0/0F</span></div>
+          <span id="tr-true-badge" class="tr-true-badge hidden">真连</span>
+        </div>
+
+        <!-- 训练场专属：右上角可折叠「连招试炼卡」 -->
+        <aside id="training-trials-card" class="training-trials-card hidden">
+          <div class="trials-head">
+            <span class="trials-title">连招试炼 <em id="tr-trials-progress">0/4</em></span>
+            <button id="btn-toggle-trials" class="mini-hud-btn" title="收起/展开连招试炼">收起</button>
+          </div>
+          <ul id="tr-trials-list" class="trials-list"></ul>
+        </aside>
+
+        <!-- 训练场专属：底部《街霸6》同款 40 帧可视化帧数尺 -->
+        <div id="training-frame-meter" class="training-frame-meter hidden">
+          <div class="fm-rows">
+            <div class="fm-row">
+              <span class="fm-label p1">1P</span>
+              <div id="fm-row-p1" class="fm-cells"></div>
+            </div>
+            <div class="fm-row">
+              <span class="fm-label p2">木桩</span>
+              <div id="fm-row-p2" class="fm-cells"></div>
+            </div>
+          </div>
+          <div class="fm-legend">
+            <span><i class="fm-dot is-startup"></i>起手</span>
+            <span><i class="fm-dot is-active"></i>判定</span>
+            <span><i class="fm-dot is-recovery"></i>收招</span>
+            <span><i class="fm-dot is-stun"></i>硬直</span>
+          </div>
+        </div>
+
         <!-- 左侧实时手柄输入历史流 HUD (默认关闭，按需展开) -->
         <aside id="input-hud-p1" class="input-stream-panel left-stream hidden">
           <div class="stream-header">
@@ -152,6 +197,9 @@
           </div>
 
           <div class="bottom-tools">
+            <button id="btn-tr-reset" class="tool-chip tr-only-chip hidden" title="重置站位 (R / ←+R左版边 / →+R右版边)">重置站位 [R]</button>
+            <button id="btn-tr-settings" class="tool-chip tr-only-chip hidden" title="打开训练场设置 (F1)">训练设置 [F1]</button>
+            <button id="btn-tr-fm-toggle" class="tool-chip tr-only-chip hidden is-active" title="显示/隐藏 40 帧可视化帧数尺">帧数尺</button>
             <button id="btn-battle-hud-toggle" class="tool-chip">按键演示 [Tab]</button>
             <button id="btn-battle-pause" class="tool-chip">暂停 [Esc]</button>
           </div>
@@ -192,8 +240,9 @@
           <div class="config-group">
             <span class="cfg-label">对战模式</span>
             <div class="seg-buttons" data-group="mode">
-              <button class="seg-btn is-selected" data-nav="mode-ai" data-mode="ai">人机对战 (1P vs AI)</button>
-              <button class="seg-btn" data-nav="mode-pvp" data-mode="pvp">本地双人 (1P vs 2P)</button>
+              <button class="seg-btn is-selected" data-nav="mode-ai" data-mode="ai">人机对战</button>
+              <button class="seg-btn" data-nav="mode-pvp" data-mode="pvp">本地双人</button>
+              <button class="seg-btn" data-nav="mode-training" data-mode="training">自由训练场</button>
             </div>
           </div>
 
@@ -228,6 +277,9 @@
                 <div class="fighter-pick-row">
                   <button class="pick-pill is-selected" data-nav="p1-reno" data-p1="reno">铁拳·雷诺</button>
                   <button class="pick-pill" data-nav="p1-vik" data-p1="vik">钢颚·维克</button>
+                  <button class="pick-pill" data-nav="p1-momoji" data-p1="momoji">电掣·墨墨姬</button>
+                  <button class="pick-pill" data-nav="p1-mini_momoji" data-p1="mini_momoji">暴走·小墨</button>
+                  <button class="pick-pill" data-nav="p1-milkfrog" data-p1="milkfrog">肉弹·奶蛙</button>
                 </div>
                 <div id="menu-p1-title" class="fighter-title">电弧波升流 · 全能平衡</div>
                 <p id="menu-p1-desc" class="fighter-desc">经典波升立回，电弧波动牵制，炽炎升龙防空，上手稳健。</p>
@@ -266,6 +318,9 @@
                 <div class="fighter-pick-row">
                   <button class="pick-pill" data-nav="p2-reno" data-p2="reno">铁拳·雷诺</button>
                   <button class="pick-pill is-selected" data-nav="p2-vik" data-p2="vik">钢颚·维克</button>
+                  <button class="pick-pill" data-nav="p2-momoji" data-p2="momoji">电掣·墨墨姬</button>
+                  <button class="pick-pill" data-nav="p2-mini_momoji" data-p2="mini_momoji">暴走·小墨</button>
+                  <button class="pick-pill" data-nav="p2-milkfrog" data-p2="milkfrog">肉弹·奶蛙</button>
                 </div>
                 <div id="menu-p2-title" class="fighter-title">高速压制流 · 霸体破防</div>
                 <p id="menu-p2-desc" class="fighter-desc">极速下段滑铲突袭，钢颚霸体强顶硬拼，压迫感极强。</p>
@@ -288,7 +343,7 @@
             <span class="pad-slot-label">P1 槽位：</span>
             <span class="pad-slot-name">未检测到手柄（WASD跳蹲 + J轻/K中/L重/U必杀/O辅助/I招架/H迸放/P投）</span>
           </div>
-          <div class="pad-nav-hint">1:1 街霸6键位 · ↑方向跳跃 · 十字键选区 / A确认 / Start开打</div>
+          <div class="pad-nav-hint">1:1 街霸6键位 · ↑方向跳跃 · 1P/2P双柄独立选人 / A确认 / Start开打</div>
           <div class="pad-slot" id="menu-pad-p2">
             <span class="pad-dot"></span>
             <span class="pad-slot-label">P2 槽位：</span>
@@ -304,6 +359,7 @@
           <h2 class="modal-title">试炼暂停中</h2>
           <div class="pause-actions">
             <button id="btn-pause-resume" class="comic-btn btn-orange" data-pause-nav="resume">继续战斗</button>
+            <button id="btn-pause-training" class="comic-btn btn-yellow hidden" data-pause-nav="training">训练场设置 [F1]</button>
             <button id="btn-pause-restart" class="comic-btn btn-cyan" data-pause-nav="restart">重开本局</button>
             <button id="btn-pause-guide" class="comic-btn btn-yellow" data-pause-nav="guide">出招速查 / 手柄设置</button>
             <button id="btn-pause-menu" class="comic-btn btn-dark" data-pause-nav="menu">返回选人界面</button>
@@ -349,6 +405,82 @@
               <button id="btn-result-menu" class="comic-btn btn-cyan" data-res-nav="menu">换人换图 (B)</button>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- ======================== 训练场设置面板 (支持鼠标 & 1P 手柄方向键) ======================== -->
+      <div id="modal-training" class="modal-backdrop hidden">
+        <div class="comic-modal training-modal">
+          <div class="settings-head">
+            <div>
+              <div class="modal-kicker">TRAINING OPTIONS // 街霸6级训练场</div>
+              <h2 class="modal-title">训练场设置</h2>
+            </div>
+            <button id="btn-close-training" class="comic-btn btn-dark">关闭开练 [F1 / B / Esc]</button>
+          </div>
+          <div class="tr-opt-rows" id="tr-opt-rows">
+            <div class="tr-opt-row" data-tr-row="dummyStance">
+              <span class="tr-opt-label">木桩姿态</span>
+              <div class="tr-opt-choices">
+                <button class="tr-opt-btn is-selected" data-tr-key="dummyStance" data-tr-val="stand">站立不动</button>
+                <button class="tr-opt-btn" data-tr-key="dummyStance" data-tr-val="crouch">持续下蹲</button>
+                <button class="tr-opt-btn" data-tr-key="dummyStance" data-tr-val="jump">循环跳跃</button>
+                <button class="tr-opt-btn" data-tr-key="dummyStance" data-tr-val="cpu">AI 实战陪练</button>
+              </div>
+            </div>
+            <div class="tr-opt-row" data-tr-row="dummyGuard">
+              <span class="tr-opt-label">防御策略</span>
+              <div class="tr-opt-choices">
+                <button class="tr-opt-btn is-selected" data-tr-key="dummyGuard" data-tr-val="none">不防御</button>
+                <button class="tr-opt-btn" data-tr-key="dummyGuard" data-tr-val="all">全程防御</button>
+                <button class="tr-opt-btn" data-tr-key="dummyGuard" data-tr-val="after_first">真连检测(受击后防)</button>
+                <button class="tr-opt-btn" data-tr-key="dummyGuard" data-tr-val="random">随机防御</button>
+              </div>
+            </div>
+            <div class="tr-opt-row" data-tr-row="dummyReversal">
+              <span class="tr-opt-label">防后/起身反击</span>
+              <div class="tr-opt-choices">
+                <button class="tr-opt-btn is-selected" data-tr-key="dummyReversal" data-tr-val="off">关闭</button>
+                <button class="tr-opt-btn" data-tr-key="dummyReversal" data-tr-val="jab">抢轻拳</button>
+                <button class="tr-opt-btn" data-tr-key="dummyReversal" data-tr-val="dp">凹升龙</button>
+                <button class="tr-opt-btn" data-tr-key="dummyReversal" data-tr-val="di">反 DI</button>
+              </div>
+            </div>
+            <div class="tr-opt-row" data-tr-row="meterMode">
+              <span class="tr-opt-label">气槽与 CA</span>
+              <div class="tr-opt-choices">
+                <button class="tr-opt-btn is-selected" data-tr-key="meterMode" data-tr-val="auto">自动回满</button>
+                <button class="tr-opt-btn" data-tr-key="meterMode" data-tr-val="inf">无限满气</button>
+                <button class="tr-opt-btn" data-tr-key="meterMode" data-tr-val="normal">实战攒气</button>
+                <button class="tr-opt-btn" data-tr-key="meterMode" data-tr-val="ca">残血练 CA</button>
+              </div>
+            </div>
+            <div class="tr-opt-row" data-tr-row="autoHpRegen">
+              <span class="tr-opt-label">自动回血</span>
+              <div class="tr-opt-choices">
+                <button class="tr-opt-btn is-selected" data-tr-key="autoHpRegen" data-tr-val="true">开启</button>
+                <button class="tr-opt-btn" data-tr-key="autoHpRegen" data-tr-val="false">关闭</button>
+              </div>
+            </div>
+            <div class="tr-opt-row" data-tr-row="position">
+              <span class="tr-opt-label">快速站位</span>
+              <div class="tr-opt-choices">
+                <button class="tr-opt-btn is-selected" data-tr-key="position" data-tr-val="center">居中 [R]</button>
+                <button class="tr-opt-btn" data-tr-key="position" data-tr-val="left">左版边 [←+R]</button>
+                <button class="tr-opt-btn" data-tr-key="position" data-tr-val="right">右版边 [→+R]</button>
+              </div>
+            </div>
+            <div class="tr-opt-row" data-tr-row="display">
+              <span class="tr-opt-label">辅助显示</span>
+              <div class="tr-opt-choices">
+                <button class="tr-opt-btn is-selected" id="tr-tgl-fm" data-tr-toggle="frameMeter">帧数尺</button>
+                <button class="tr-opt-btn" id="tr-tgl-box" data-tr-toggle="debugBoxes">判定框调试</button>
+                <button class="tr-opt-btn" id="tr-tgl-input" data-tr-toggle="inputHud">按键演示</button>
+                <button class="tr-opt-btn is-selected" id="tr-tgl-trials" data-tr-toggle="trialsCard">连招试炼卡</button>
+              </div>
+            </div>
+          </div>
+          <p class="tr-opt-tip">手柄操作：↑/↓ 切换设置行 · ←/→ 即时切换选项 · A 确认/重置站位 · B/Start/F1 关闭并立刻开练。</p>
         </div>
       </div>
 

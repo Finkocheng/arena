@@ -14,5 +14,29 @@
     "atlasJson": "atlas.json",
     "atlasExtImg": "atlas_ext.png",
     "atlasExtJson": "atlas_ext.json"
+  },
+  "momoji": {
+    "portrait": "portrait.png",
+    "super": "super.png",
+    "atlasImg": "atlas.png",
+    "atlasJson": "atlas.json",
+    "atlasExtImg": "atlas_ext.png",
+    "atlasExtJson": "atlas_ext.json"
+  },
+  "mini_momoji": {
+    "portrait": "portrait.png",
+    "super": "super.png",
+    "atlasImg": "atlas.png",
+    "atlasJson": "atlas.json",
+    "atlasExtImg": "atlas_ext.png",
+    "atlasExtJson": "atlas_ext.json"
+  },
+  "milkfrog": {
+    "portrait": "portrait.png",
+    "super": "super.png",
+    "atlasImg": "atlas.png",
+    "atlasJson": "atlas.json",
+    "atlasExtImg": "atlas_ext.png",
+    "atlasExtJson": "atlas_ext.json"
   }
 }

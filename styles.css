@@ -1949,6 +1949,40 @@ html, body {
   transition: width 0.16s ease-out;
 }
 
+.loading-items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+
+.loading-item-chip {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #131826;
+  border: 2px solid #2a344b;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.loading-item-chip.is-done {
+  border-color: #22c55e;
+  color: #86efac;
+}
+
+.loading-item-chip.is-loading {
+  border-color: #f59e0b;
+  color: #fde68a;
+}
+
+.loading-item-chip.is-failed {
+  border-color: #ef4444;
+  color: #fca5a5;
+}
+
 .loading-status {
   font-size: 12px;
   font-weight: 800;

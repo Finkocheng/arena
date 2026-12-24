@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>墨将格斗试炼场 // MOJHON ARENA</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="preload" as="script" href="game.bundle.js" fetchpriority="high" />
+  <link rel="preload" as="image" href="./assets/fighters/reno/portrait.webp" fetchpriority="low" />
+  <link rel="preload" as="image" href="./assets/fighters/vik/portrait.webp" fetchpriority="low" />
 </head>
 <body>
   <div id="app" class="app-root">
@@ -408,10 +411,11 @@
           <div class="loading-bar-track">
             <div id="loading-bar-fill" class="loading-bar-fill" style="width: 0%"></div>
           </div>
+          <div id="loading-items" class="loading-items"></div>
           <div id="loading-status" class="loading-status">0%</div>
           <div class="loading-actions">
-            <button id="btn-loading-skip" class="comic-btn btn-dark hidden">不等了，直接开打</button>
-            <button id="btn-loading-retry" class="comic-btn btn-orange hidden">网络波动，点此重试</button>
+            <button id="btn-loading-retry" class="comic-btn btn-orange hidden">换线重新加载</button>
+            <button id="btn-loading-skip" class="comic-btn btn-dark hidden">仍要直接开打（后台补图）</button>
           </div>
         </div>
       </div>

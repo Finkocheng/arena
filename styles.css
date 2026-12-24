@@ -1963,6 +1963,23 @@ html, body {
   flex-wrap: wrap;
 }
 
+.asset-sync-pill {
+  position: absolute;
+  top: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffe600;
+  background: rgba(11, 13, 20, 0.84);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
 /* 回血高光闪动 */
 .hp-bar-shell.is-hp-healed {
   animation: hpHealPulse 0.55s ease-out;
